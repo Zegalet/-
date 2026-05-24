@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>เกมตะลุยเมืองท่า พระไชยสุริยา - ม.1</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Google Fonts ภาษาไทยน่ารักๆ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ekkamai+New:wght@400;700&family=Mitr:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Mitr', 'Ekkamai New', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .comic-box {
+            border: 4px solid #000;
+            box-shadow: 4px 4px 0px #000;
+        }
+        .comic-btn {
+            border: 3px solid #000;
+            box-shadow: 3px 3px 0px #000;
+            transition: all 0.1s ease;
+        }
+        .comic-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #000;
+        }
+        .hidden-screen {
+            display: none !important;
+        }
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px) rotate(-3px); }
+            75% { transform: translateX(8px) rotate(3px); }
+        }
+        .animate-shake {
+            animation: shake 0.2s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="bg-amber-50 text-slate-800 min-h-screen flex justify-center items-stretch overflow-x-hidden">
+
+    <!-- Container จำกัดขนาดมือถือแนวตั้ง -->
+    <div id="game-container" class="w-full max-w-md bg-sky-100 flex flex-col relative border-x-4 border-black shadow-2xl overflow-y-auto">
+        
+        <!-- ==================== 1. หน้าต้อนรับ (HOME) ==================== -->
+        <div id="screen-home" class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-sky-300 via-sky-200 to-amber-100">
+            <div class="text-center pt-8">
+                <div class="text-6xl my-2 animate-float">👑⛵</div>
+                <h1 class="text-4xl font-bold text-amber-900 drop-shadow-[0_2px_2px_rgba(255,255,255,0.8)] leading-tight">
+                    พระไชยสุริยา<br>
+                    <span class="text-2xl text-sky-700">ผจญภัยเมืองท่ามาตราไทย</span>
+                </h1>
+                <p class="text-xs bg-white/60 text-slate-600 rounded-full px-3 py-1 inline-block mt-2">วิชาภาษาไทย มัธยมศึกษาปีที่ 1</p>
+            </div>
+
+            <!-- ฟอร์มกรอกข้อมูล -->
+            <div class="bg-white p-4 rounded-2xl comic-box my-4 space-y-3">
+                <h3 class="text-center font-bold text-lg border-b border-dashed border-slate-300 pb-1">📝 ลงทะเบียนผู้กล้า</h3>
+                <div>
+                    <label class="text-xs font-bold block mb-1">ชื่อ - นามสกุล:</label>
+                    <input type="text" id="input-name" placeholder="เด็กชายสมชาย ใจดี" class="w-full p-2 border-2 border-black rounded-xl text-sm focus:outline-none focus:bg-amber-50">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="text-xs font-bold block mb-1">ชั้น ม.:</label>
+                        <select id="input-grade" class="w-full p-2 border-2 border-black rounded-xl text-sm bg-white">
+                            <option value="1/1">ม.1/1</option>
+                            <option value="1/2">ม.1/2</option>
+                            <option value="1/3">ม.1/3</option>
+                            <option value="1/4">ม.1/4</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-bold block mb-1">เลขที่:</label>
+                        <input type="number" id="input-no" placeholder="99" min="1" class="w-full p-2 border-2 border-black rounded-xl text-sm focus:outline-none focus:bg-amber-50">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ปุ่มควบคุมหน้าโฮม -->
+            <div class="space-y-3 pb-6">
+                <button id="btn-start" class="w-full p-4 bg-emerald-400 hover:bg-emerald-300 font-bold text-xl rounded-2xl comic-btn text-black cursor-pointer">
+                    🚀 เริ่มเล่นเกมเลย!
+                </button>
+                <div class="grid grid-cols-2 gap-3">
+                    <button id="btn-howto" class="p-3 bg-amber-300 hover:bg-amber-200 font-bold text-sm rounded-xl comic-btn cursor-pointer">
+                        📖 วิธีเล่น
+                    </button>
+                    <button id="btn-toggle-sound" class="p-3 bg-slate-300 hover:bg-slate-200 font-bold text-sm rounded-xl comic-btn cursor-pointer">
+                        🔊 เปิดเสียงอยู่
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== 2. หน้าแผนที่ด่าน (MAP) ==================== -->
+        <div id="screen-map" class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-teal-200 to-emerald-100 hidden-screen">
+            <div>
+                <div class="flex justify-between items-center bg-white/80 p-2 rounded-xl comic-box mb-4">
+                    <div class="text-xs">
+                        <div>ผู้เล่น: <span id="display-player-name" class="font-bold text-blue-700"></span></div>
+                        <div class="text-[10px] text-slate-500">ชั้น <span id="display-player-class"></span> เลขที่ <span id="display-player-no"></span></div>
+                    </div>
+                    <div class="text-right">
+                        <div class="text-xs font-bold">⭐ คะแนนรวม</div>
+                        <div id="display-total-score" class="text-md font-bold text-amber-600">0 แต้ม</div>
+                    </div>
+                </div>
+                <h2 class="text-2xl font-bold text-center text-teal-900 mb-4">🗺️ แผนที่ด่านสะกดคำ</h2>
+                
+                <!-- รายการด่านแบบเดินทางด่านต่อด่าน -->
+                <div class="space-y-3" id="map-levels-list">
+                    <!-- จะถูกสร้างขึ้นด้วย JS -->
+                </div>
+            </div>
+
+            <div class="pt-6">
+                <button onclick="changeScreen('home')" class="w-full p-3 bg-rose-400 text-white font-bold rounded-xl comic-btn cursor-pointer">
+                    ↩️ กลับหน้าหลัก / เปลี่ยนชื่อ
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== 3. หน้าเล่นเกมด่าน 1 (MATCHING) ==================== -->
+        <div id="screen-level1" class="flex-1 flex flex-col justify-between p-4 bg-purple-50 hidden-screen">
+            <div>
+                <div class="flex justify-between items-center text-xs font-bold mb-2">
+                    <span>ด่าน 1: จับคู่คำศัพท์ (แม่ ก กา)</span>
+                    <span id="l1-score-txt" class="text-purple-700">คะแนน: 0/4</span>
+                </div>
+                <div class="bg-purple-100 p-2 rounded-xl text-center text-xs mb-3 font-bold border-2 border-purple-300">
+                    💡 คลิกเลือกคำศัพท์ด้านบน แล้วคลิกช่องว่างที่สัมพันธ์กับรูปภาพ!
+                </div>
+
+                <!-- คำศัพท์ให้เลือก -->
+                <div class="grid grid-cols-4 gap-2 mb-4" id="l1-words-pool"></div>
+
+                <!-- พื้นที่รูปภาพและช่องว่างจับคู่ -->
+                <div class="bg-amber-100 p-4 rounded-xl comic-box border-4 border-amber-900 min-h-[220px] flex flex-col justify-around space-y-3 relative">
+                    <div class="text-center text-xs text-amber-800 font-bold mb-1">🏠 ณ เมืองสาวัตถีและเรือสำเภา ⛵</div>
+                    
+                    <div class="flex justify-between items-center p-2 bg-white/50 rounded-lg">
+                        <span class="text-2xl">👸 นางสุมาลี</span>
+                        <button data-match="สุมาลี" class="l1-target-btn w-32 p-2 bg-white border-2 border-dashed border-purple-500 rounded-lg text-xs font-bold text-purple-600">ว่าง (แตะเพื่อวาง)</button>
+                    </div>
+                    <div class="flex justify-between items-center p-2 bg-white/50 rounded-lg">
+                        <span class="text-2xl">🐒 ลิงค่าง</span>
+                        <button data-match="วานร" class="l1-target-btn w-32 p-2 bg-white border-2 border-dashed border-purple-500 rounded-lg text-xs font-bold text-purple-600">ว่าง (แตะเพื่อวาง)</button>
+                    </div>
+                    <div class="flex justify-between items-center p-2 bg-white/50 rounded-lg">
+                        <span class="text-2xl">🌊 น้ำไหล</span>
+                        <button data-match="อุทก" class="l1-target-btn w-32 p-2 bg-white border-2 border-dashed border-purple-500 rounded-lg text-xs font-bold text-purple-600">ว่าง (แตะเพื่อวาง)</button>
+                    </div>
+                    <div class="flex justify-between items-center p-2 bg-white/50 rounded-lg">
+                        <span class="text-2xl">📜 คัมภีร์</span>
+                        <button data-match="ไสย" class="l1-target-btn w-32 p-2 bg-white border-2 border-dashed border-purple-500 rounded-lg text-xs font-bold text-purple-600">ว่าง (แตะเพื่อวาง)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 mt-4">
+                <button onclick="changeScreen('map')" class="flex-1 p-3 bg-slate-400 text-white font-bold rounded-xl comic-btn cursor-pointer text-xs">🏳️ ยอมแพ้</button>
+                <button id="l1-submit" class="flex-1 p-3 bg-purple-500 text-white font-bold rounded-xl comic-btn cursor-pointer text-xs">ตรวจสอบคำตอบ 🧐</button>
+            </div>
+        </div>
+
+        <!-- ==================== 4. หน้าเล่นเกมด่าน 2 (SORTING) ==================== -->
+        <div id="screen-level2" class="flex-1 flex flex-col justify-between p-4 bg-orange-50 hidden-screen">
+            <div>
+                <div class="flex justify-between items-center text-xs font-bold mb-2">
+                    <span>ด่าน 2: เรียงลำดับเหตุการณ์</span>
+                    <span class="text-orange-700">คะแนนสูงสุด: 20</span>
+                </div>
+                <div class="bg-orange-100 p-2 rounded-xl text-center text-xs mb-3 font-bold border-2 border-orange-300">
+                    🔼 ใช้ปุ่มลูกศรเพื่อเรียงลำดับเรื่องราว พระไชยสุริยา จากเริ่มไปท้ายให้ถูกต้อง!
+                </div>
+
+                <div class="space-y-2" id="l2-sort-container">
+                    <!-- เจนด้วย JS -->
+                </div>
+            </div>
+
+            <div class="flex gap-2 mt-4">
+                <button onclick="changeScreen('map')" class="flex-1 p-3 bg-slate-400 text-white font-bold rounded-xl comic-btn cursor-pointer text-xs">🏳️ ยอมแพ้</button>
+                <button id="l2-submit" class="flex-1 p-3 bg-orange-500 text-white font-bold rounded-xl comic-btn cursor-pointer text-xs">ส่งคำตอบ 🚀</button>
+            </div>
+        </div>
+
+        <!-- ==================== 5. หน้าเล่นเกมด่าน 3 (ACTION CANVAS) ==================== -->
+        <div id="screen-level3" class="flex-1 flex flex-col justify-between p-4 bg-pink-50 hidden-screen select-none">
+            <div>
+                <div class="flex justify-between items-center text-xs font-bold mb-1">
+                    <span>ด่าน 3: กอบกู้คำสะกดถูก (หลบคำผิด)</span>
+                    <span id="l3-timer-txt" class="text-rose-600">เวลา: 30s</span>
+                </div>
+                <div class="flex justify-between items-center text-xs font-bold mb-2">
+                    <span id="l3-hp-txt" class="text-emerald-600">พลังชีวิต: ❤️❤️❤️</span>
+                    <span id="l3-score-txt" class="text-blue-600">แต้ม: 0</span>
+                </div>
+
+                <!-- Canvas เกม -->
+                <div class="relative bg-sky-900 rounded-xl overflow-hidden comic-box" style="height: 280px;">
+                    <canvas id="l3-canvas" width="380" height="280" class="w-full h-full block bg-slate-900"></canvas>
+                    <div id="l3-countdown" class="absolute inset-0 bg-black/70 flex items-center justify-center text-white text-3xl font-bold">เตรียมตัว...</div>
+                </div>
+                
+                <!-- คำอธิบายย่อย -->
+                <p class="text-[10px] text-center text-slate-500 mt-1 font-bold">👍 เก็บ: คำที่สะกดถูกตามมาตรา | 💥 หลบ: คำที่สะกดผิดหรือผิดมาตรา</p>
+            </div>
+
+            <!-- ปุ่มควบคุมบนหน้าจอมือถือ -->
+            <div class="mt-2 space-y-2">
+                <div class="grid grid-cols-2 gap-4">
+                    <button id="l3-btn-left" class="p-4 bg-sky-400 text-black font-bold text-xl rounded-xl comic-btn active:bg-sky-500 select-none touch-none">⬅️ ซ้าย</button>
+                    <button id="l3-btn-right" class="p-4 bg-sky-400 text-black font-bold text-xl rounded-xl comic-btn active:bg-sky-500 select-none touch-none">ขวา ➡️</button>
+                </div>
+                <button onclick="endL3Game(false)" class="w-full p-2 bg-slate-400 text-white font-bold rounded-lg text-xs comic-btn cursor-pointer">🏳️ ออกจากเกม</button>
+            </div>
+        </div>
+
+        <!-- ==================== 6. หน้าเล่นเกมด่าน 4 (QUIZ) ==================== -->
+        <div id="screen-level4" class="flex-1 flex flex-col justify-between p-4 bg-blue-50 hidden-screen">
+            <div>
+                <div class="flex justify-between items-center text-xs font-bold mb-2">
+                    <span>ด่าน 4: แบบทดสอบความรู้มาตราไทย</span>
+                    <span id="l4-progress-txt" class="text-blue-700">ข้อที่: 1/4</span>
+                </div>
+
+                <!-- ข้อความโจทย์ -->
+                <div class="bg-white p-4 rounded-xl comic-box mb-4 min-h-[80px] flex items-center justify-center text-center font-bold text-sm">
+                    <p id="l4-question-text">คำถามกำลังโหลด...</p>
+                </div>
+
+                <!-- ตัวเลือก -->
+                <div class="space-y-2" id="l4-choices-container">
+                    <!-- ปลั๊กอินปุ่มกดจาก JS -->
+                </div>
+            </div>
+
+            <!-- กล่องอธิบายคำเฉลย -->
+            <div id="l4-explanation-box" class="mt-4 p-3 bg-yellow-100 rounded-xl border-2 border-yellow-400 text-xs hidden-screen">
+                <span id="l4-eval-lbl" class="font-bold block text-sm"></span>
+                <p id="l4-explanation-text"></p>
+                <button id="l4-btn-next" class="w-full mt-2 p-2 bg-blue-500 text-white font-bold rounded-lg comic-btn text-xs">ลุยข้อต่อไป ➡️</button>
+            </div>
+
+            <div class="mt-4">
+                <button onclick="changeScreen('map')" class="w-full p-2 bg-slate-400 text-white font-bold rounded-lg text-xs comic-btn cursor-pointer">🏳️ ยอมแพ้</button>
+            </div>
+        </div>
+
+        <!-- ==================== 7. หน้าเล่นเกมด่าน 5 (BOSS BATTLE) ==================== -->
+        <div id="screen-level5" class="flex-1 flex flex-col justify-between p-4 bg-red-50 hidden-screen">
+            <div>
+                <div class="text-center text-xs font-bold text-red-600 animate-pulse mb-1">🌋 ด่านสุดท้าย: ศึกตัดสินกับปีศาจไสยศาสตร์โกลาหล!</div>
+                
+                <!-- โซนตัวบอสและ HP -->
+                <div class="bg-slate-800 p-3 rounded-xl border-4 border-black text-white relative mb-3 overflow-hidden">
+                    <div class="flex justify-between items-center mb-1">
+                        <span class="text-xs font-bold text-red-400">👹 บอสไสยศาสตร์โกลาหล</span>
+                        <span id="l5-boss-hp-txt" class="text-xs font-bold">HP: 100/100</span>
+                    </div>
+                    <div class="w-full bg-slate-700 rounded-full h-3 mb-3 border border-black overflow-hidden">
+                        <div id="l5-boss-hp-bar" class="bg-red-500 h-3 transition-all duration-300" style="width: 100%;"></div>
+                    </div>
+
+                    <!-- หน้าตาบอสเอฟเฟกต์ดึ๋งๆ -->
+                    <div id="l5-boss-sprite" class="text-5xl text-center my-2 transition-transform duration-100">👹🔥👿</div>
+
+                    <div class="w-full bg-slate-700 rounded-full h-2 border border-black overflow-hidden">
+                        <div id="l5-player-hp-bar" class="bg-emerald-400 h-2 transition-all duration-300" style="width: 100%;"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-slate-300 mt-0.5">
+                        <span id="l5-player-name-lbl">ผู้เล่น</span>
+                        <span id="l5-player-hp-txt">HP: 3/3</span>
+                    </div>
+                </div>
+
+                <!-- โจทย์คำถามสู้บอส -->
+                <div class="bg-white p-3 rounded-lg border-2 border-black mb-3 text-center text-xs font-bold min-h-[50px] flex items-center justify-center">
+                    <p id="l5-question-text">โจทย์สู้บอสจะปรากฏที่นี่...</p>
+                </div>
+
+                <!-- ตัวเลือกคำตอบ -->
+                <div class="space-y-1.5" id="l5-choices-container"></div>
+            </div>
+
+            <!-- คำอธิบายตอนตอบของด่านบอส -->
+            <div id="l5-explanation-box" class="mt-2 p-2 bg-amber-100 rounded-lg border border-amber-400 text-[11px] hidden-screen">
+                <span id="l5-eval-lbl" class="font-bold block text-red-600"></span>
+                <p id="l5-explanation-text"></p>
+                <button id="l5-btn-next" class="w-full mt-1.5 p-2 bg-red-500 text-white font-bold rounded-lg comic-btn text-xs">โจมตีต่อ! ⚔️</button>
+            </div>
+
+            <div class="mt-2">
+                <button onclick="changeScreen('map')" class="w-full p-2 bg-slate-400 text-white font-bold rounded-lg text-xs comic-btn cursor-pointer">🏳️ ยอมแพ้</button>
+            </div>
+        </div>
+
+        <!-- ==================== 8. หน้าเกียรติบัตรสรุปผล (CERTIFICATE) ==================== -->
+        <div id="screen-cert" class="flex-1 flex flex-col justify-between p-6 bg-gradient-to-b from-yellow-200 via-amber-100 to-amber-200 hidden-screen">
+            <div class="text-center pt-4">
+                <div class="text-6xl animate-bounce">🏆 🎉</div>
+                <h2 class="text-3xl font-bold text-amber-900 mt-2">ยินดีด้วยสำเร็จการศึกษา!</h2>
+                <p class="text-xs text-amber-800">เธอคือผู้กอบกู้ความสงบสุขแห่งเมืองสาวัตถี</p>
+            </div>
+
+            <!-- ตัวใบประกาศนียบัตรจริง -->
+            <div id="certificate-card" class="bg-white p-6 my-4 rounded-xl border-8 double border-amber-600 shadow-xl text-center space-y-4 relative bg-[radial-gradient(#fef3c7_1px,transparent_1px)] [background-size:16px_16px]">
+                <div class="text-xs font-bold tracking-widest text-amber-800 uppercase">ใบประกาศนียบัตรผู้เชี่ยวชาญภาษาไทย</div>
+                <div class="text-lg text-slate-500">มอบให้ไว้เพื่อแสดงว่า</div>
+                
+                <div class="border-b-2 border-slate-400 mx-4 py-1">
+                    <span id="cert-name" class="text-xl font-bold text-slate-800">เด็กชายสมชาย รักษ์ดี</span>
+                </div>
+                
+                <div class="text-xs text-slate-600">
+                    นักเรียนชั้นมัธยมศึกษาปีที่ <span id="cert-class" class="font-bold text-slate-800">1/1</span> เลขที่ <span id="cert-no" class="font-bold text-slate-800">99</span>
+                </div>
+
+                <div class="bg-amber-50 p-3 rounded-lg border border-amber-300 inline-block mx-auto">
+                    <p class="text-[11px] text-slate-500 font-bold">ผ่านเกณฑ์ "มินิเกมพระไชยสุริยามาตราไทย"</p>
+                    <p class="text-lg font-bold text-amber-700">คะแนนรวมที่ได้: <span id="cert-score" class="text-2xl text-emerald-600">0</span> แต้ม</p>
+                </div>
+
+                <div class="text-[10px] text-slate-400 italic">ลงชื่อ: ระบบคุณครู AI ประจำวิชาภาษาไทย ม.1 📜</div>
+            </div>
+
+            <div class="text-center space-y-4 pb-4">
+                <div class="text-sm font-bold text-rose-600 animate-pulse bg-white/80 p-2 rounded-lg border border-rose-300">
+                    📸 แคปหน้าจอนี้ส่งคุณครูได้เลยนะเด็กๆ !
+                </div>
+                <button id="btn-restart" class="w-full p-4 bg-sky-500 text-white font-bold text-lg rounded-2xl comic-btn cursor-pointer">
+                    🔄 เล่นอีกครั้ง (รีเซ็ตใหม่หมด)
+                </button>
+            </div>
+        </div>
+
+        <!-- ==================== หน้าต่างป๊อปอัพวิธีเล่น (HOWTO POPUP) ==================== -->
+        <div id="popup-howto" class="absolute inset-0 bg-black/60 flex items-center justify-center p-6 hidden-screen z-50">
+            <div class="bg-white p-5 rounded-2xl comic-box w-full max-w-sm space-y-4">
+                <h3 class="text-xl font-bold text-center text-indigo-900 border-b pb-2">📖 วิธีการเล่นเกม</h3>
+                <div class="text-xs space-y-2 max-h-[250px] overflow-y-auto text-slate-600">
+                    <p class="font-bold text-black">วัตถุประสงค์:</p>
+                    <p>เรียนรู้เรื่องราว วรรณคดีพระไชยสุริยา และฝึกฝนมาตราตัวสะกดไทย ทั้ง 5 ด่านเพื่อปลดล็อกเก้าอี้เกียรติบัตรสำเร็จรูป</p>
+                    <hr>
+                    <p>⭐ <b>ด่าน 1: จับคู่ศัพท์</b> แตะคำศัพท์ด้านบน แล้วแตะวางในช่องว่างให้ตรงความหมายภาพ</p>
+                    <p>⭐ <b>ด่าน 2: เรียงลำดับ</b> กดลูกศรเลื่อนขึ้นลง เพื่อจัดลำดับเหตุการณ์ในเรื่องให้ถูกต้อง</p>
+                    <p>⭐ <b>ด่าน 3: มินิเกมวิ่งเก็บ</b> กดปุ่มซ้าย-ขวา เก็บคำสะกดถูก หลบหลีกคำสะกดผิด</p>
+                    <p>⭐ <b>ด่าน 4: แบบทดสอบ</b> ตอบคำถามปรนัยเก็บคะแนนเพื่อสะสมความรู้</p>
+                    <p>⭐ <b>ด่าน 5: ศึกบอส</b> ตอบคำถามมาตราไทยโค่นบอสใหญ่ลงให้ได้!</p>
+                </div>
+                <button id="btn-close-howto" class="w-full p-2 bg-rose-400 font-bold rounded-xl comic-btn text-white cursor-pointer">
+                    รับทราบ! เข้าใจแล้ว
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==================== SYSTEM JAVASCRIPT ==================== -->
+    <script>
+        // --- 1. ระบบจำลองเสียงเอฟเฟกต์ (Web Audio API) ---
+        let isSoundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playSound(type) {
+            if (!isSoundEnabled) return;
+            if (audioCtx.state === 'suspended') { audioCtx.resume(); }
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            const now = audioCtx.currentTime;
+
+            if (type === 'click') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(400, now);
+                osc.frequency.exponentialRampToValueAtTime(100, now + 0.08);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.08);
+                osc.start(now); osc.stop(now + 0.08);
+            } else if (type === 'correct') {
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(300, now);
+                osc.frequency.setValueAtTime(600, now + 0.08);
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+                osc.start(now); osc.stop(now + 0.2);
+            } else if (type === 'wrong') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(220, now);
+                osc.frequency.linearRampToValueAtTime(80, now + 0.25);
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.25);
+                osc.start(now); osc.stop(now + 0.25);
+            } else if (type === 'win') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(261.6, now); 
+                osc.frequency.setValueAtTime(329.6, now + 0.1); 
+                osc.frequency.setValueAtTime(392.0, now + 0.2); 
+                osc.frequency.setValueAtTime(523.3, now + 0.3); 
+                gain.gain.setValueAtTime(0.2, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                osc.start(now); osc.stop(now + 0.5);
+            }
+        }
+
+        // --- 2. ตัวแปรสถานะและข้อมูลระบบหลัก ---
+        let playerData = { name: '', grade: '1/1', no: '', maxUnlockedLevel: 1, scores: { l1: 0, l2: 0, l3: 0, l4: 0, l5: 0 } };
+        const totalLevelsCount = 5;
+
+        const levelsMeta = [
+            { id: 1, title: 'ด่าน 1: จับคู่มาตราแม่ ก กา', icon: '🧩', desc: 'เติมคำแปลศัพท์พระไชยสุริยา' },
+            { id: 2, title: 'ด่าน 2: เรียงลำดับเรื่องราว', icon: '📜', desc: 'เรียงเหตุการณ์ต้นจนจบเรื่อง' },
+            { id: 3, title: 'ด่าน 3: กอบกู้มาตราตัวสะกด', icon: '⛵', desc: 'วิ่งเก็บคำถูก หลบหลีกคำผิด' },
+            { id: 4, title: 'ด่าน 4: คลังคำถามวิชาการ', icon: '🧠', desc: 'ตอบปัญหาความรู้เนื้อหา ม.1' },
+            { id: 5, title: 'ด่าน 5: ศึกโค่นบอสไสยศาสตร์', icon: '👹', desc: 'ปะทะบอสใหญ่ด้วยวิชาภาษาไทย' }
+        ];
+
+        // --- 3. การสลับหน้าจอ (Screen Controller) ---
+        function changeScreen(screenId) {
+            document.querySelectorAll('#game-container > div').forEach(div => {
+                if(!div.id.startsWith('popup-')) div.classList.add('hidden-screen');
+            });
+            document.getElementById(`screen-${screenId}`).classList.remove('hidden-screen');
+            
+            if (screenId === 'map') renderMap();
+            if (screenId === 'level1') initLevel1();
+            if (screenId === 'level2') initLevel2();
+            if (screenId === 'level3') initLevel3();
+            if (screenId === 'level4') initLevel4();
+            if (screenId === 'level5') initLevel5();
+            if (screenId === 'cert') renderCertificate();
+        }
+
+        // --- 4. ฟังก์ชันการทำงานหน้าหลักและระบบบันทึกความคืบหน้า ---
+        window.addEventListener('DOMContentLoaded', () => {
+            const saved = localStorage.getItem('pra_chaiya_save');
+            if (saved) {
+                try {
+                    playerData = JSON.parse(saved);
+                    document.getElementById('input-name').value = playerData.name;
+                    document.getElementById('input-grade').value = playerData.grade;
+                    document.getElementById('input-no').value = playerData.no;
+                } catch(e) { console.error("Error loading save", e); }
+            }
+
+            document.getElementById('btn-start').addEventListener('click', () => {
+                playSound('click');
+                const name = document.getElementById('input-name').value.trim();
+                const grade = document.getElementById('input-grade').value;
+                const no = document.getElementById('input-no').value.trim();
+
+                if (!name || !no) {
+                    alert('⚠️ กรุณากรอก "ชื่อ-นามสกุล" และ "เลขที่" ก่อนเข้าสู่การเดินทางนะครับเด็กๆ !');
+                    playSound('wrong');
+                    return;
+                }
+
+                playerData.name = name;
+                playerData.grade = grade;
+                playerData.no = no;
+                saveGame();
+                changeScreen('map');
+            });
+
+            document.getElementById('btn-howto').addEventListener('click', () => { playSound('click'); document.getElementById('popup-howto').classList.remove('hidden-screen'); });
+            document.getElementById('btn-close-howto').addEventListener('click', () => { playSound('click'); document.getElementById('popup-howto').classList.add('hidden-screen'); });
+            
+            document.getElementById('btn-toggle-sound').addEventListener('click', () => {
+                isSoundEnabled = !isSoundEnabled;
+                document.getElementById('btn-toggle-sound').innerText = isSoundEnabled ? '🔊 เปิดเสียงอยู่' : '🔇 ปิดเสียงแล้ว';
+                playSound('click');
+            });
+
+            document.getElementById('btn-restart').addEventListener('click', () => {
+                playSound('click');
+                if (confirm('ต้องการรีเซ็ตคะแนนและด่านทั้งหมดเพื่อเริ่มเล่นใหม่ใช่หรือไม่?')) {
+                    playerData = { name: '', grade: '1/1', no: '', maxUnlockedLevel: 1, scores: { l1: 0, l2: 0, l3: 0, l4: 0, l5: 0 } };
+                    localStorage.removeItem('pra_chaiya_save');
+                    document.getElementById('input-name').value = '';
+                    document.getElementById('input-no').value = '';
+                    changeScreen('home');
+                }
+            });
+        });
+
+        function saveGame() {
+            localStorage.setItem('pra_chaiya_save', JSON.stringify(playerData));
+        }
+
+        function calculateTotalScore() {
+            return Object.values(playerData.scores).reduce((a, b) => a + b, 0);
+        }
+
+        function renderMap() {
+            document.getElementById('display-player-name').innerText = playerData.name;
+            document.getElementById('display-player-class').innerText = playerData.grade;
+            document.getElementById('display-player-no').innerText = playerData.no;
+            document.getElementById('display-total-score').innerText = calculateTotalScore() + ' แต้ม';
+
+            const container = document.getElementById('map-levels-list');
+            container.innerHTML = '';
+
+            levelsMeta.forEach(lvl => {
+                const isUnlocked = lvl.id <= playerData.maxUnlockedLevel;
+                const score = playerData.scores[`l${lvl.id}`] || 0;
+
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-xl border-2 border-black flex items-center justify-between ${
+                    isUnlocked ? 'bg-white cursor-pointer hover:bg-amber-50 shadow-sm' : 'bg-slate-300 opacity-60 pointer-events-none'
+                }`;
+
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="text-3xl p-1 bg-amber-100 rounded-lg border border-black">${lvl.icon}</div>
+                        <div class="text-left">
+                            <h4 class="font-bold text-sm text-slate-800">${lvl.title}</h4>
+                            <p class="text-[10px] text-slate-500">${lvl.desc}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        ${isUnlocked ? `<span class="text-[10px] block font-bold text-emerald-600">คะแนน: ${score}</span>
+                                        <span class="text-xs text-blue-500 font-bold">👉 ลุยเลย!</span>` 
+                                     : '<span class="text-sm text-slate-500">🔒 ล็อก</span>'}
+                    </div>
+                `;
+
+                if(isUnlocked) {
+                    card.addEventListener('click', () => {
+                        playSound('click');
+                        changeScreen(`level${lvl.id}`);
+                    });
+                }
+
+                container.appendChild(card);
+            });
+        }
+
+        function completeLevel(levelNum, score) {
+            playerData.scores[`l${levelNum}`] = score;
+            if (playerData.maxUnlockedLevel === levelNum && levelNum < totalLevelsCount) {
+                playerData.maxUnlockedLevel = levelNum + 1;
+            }
+            saveGame();
+            playSound('win');
+            
+            if (levelNum === 5) {
+                alert('🎉 เยี่ยมมาก! เธอสามารถโค่นบอสและไขความลับมาตราตัวสะกดสำเร็จแล้ว!');
+                changeScreen('cert');
+            } else {
+                alert(`🎉 ผ่านด่านที่ ${levelNum} สำเร็จ! ได้รับคะแนนสะสม ${score} แต้ม`);
+                changeScreen('map');
+            }
+        }
+
+        // ==================== [GAMEPLAY SYSTEM] ====================
+
+        // --- ด่าน 1: จับคู่คำศัพท์ (แม่ ก กา) ---
+        let l1SelectedWord = null;
+        function initLevel1() {
+            l1SelectedWord = null;
+            document.getElementById('l1-score-txt').innerText = `คะแนน: ${playerData.scores.l1}/20`;
+            
+            const words = ['สุมาลี', 'วานร', 'อุทก', 'ไสย'];
+            const pool = document.getElementById('l1-words-pool');
+            pool.innerHTML = '';
+            
+            words.forEach(w => {
+                const btn = document.createElement('button');
+                btn.className = "p-2 bg-purple-200 border-2 border-black rounded-lg text-xs font-bold hover:bg-purple-300 comic-btn cursor-pointer";
+                btn.innerText = w;
+                btn.onclick = () => {
+                    playSound('click');
+                    document.querySelectorAll('#l1-words-pool button').forEach(b => b.classList.remove('bg-purple-400', 'text-white'));
+                    btn.classList.add('bg-purple-400', 'text-white');
+                    l1SelectedWord = w;
+                };
+                pool.appendChild(btn);
+            });
+
+            document.querySelectorAll('.l1-target-btn').forEach(btn => {
+                btn.innerText = 'ว่าง (แตะเพื่อวาง)';
+                btn.className = "l1-target-btn w-32 p-2 bg-white border-2 border-dashed border-purple-500 rounded-lg text-xs font-bold text-purple-600 cursor-pointer";
+                btn.onclick = () => {
+                    if(!l1SelectedWord) {
+                        alert('กรุณาเลือกคำศัพท์สีม่วงด้านบนก่อนนะครับ!');
+                        return;
+                    }
+                    playSound('click');
+                    btn.innerText = l1SelectedWord;
+                    btn.classList.remove('border-dashed', 'bg-white');
+                    btn.classList.add('bg-purple-100', 'border-solid');
+                };
+            });
+        }
+
+        document.getElementById('l1-submit').onclick = () => {
+            let score = 0;
+            let finishedAll = true;
+            document.querySelectorAll('.l1-target-btn').forEach(btn => {
+                const ans = btn.innerText;
+                const correct = btn.getAttribute('data-match');
+                if (ans === correct) { score += 5; }
+                if (ans.includes('ว่าง')) { finishedAll = false; }
+            });
+
+            if(!finishedAll) {
+                if(!confirm('เธอยังวางคำศัพท์ไม่ครบทุกช่องเลย ยืนยันจะส่งเลยไหมครับ?')) return;
+            }
+
+            if(score >= 10) {
+                completeLevel(1, score);
+            } else {
+                playSound('wrong');
+                alert(`ได้คะแนน ${score}/20 แต้ม (ต้องได้ 10 แต้มขึ้นไปเพื่อผ่านด่าน) ลองพยายามจัดคู่อีกครั้งนะ!`);
+                initLevel1();
+            }
+        };
+
+
+        // --- ด่าน 2: เรียงลำดับเหตุการณ์ ---
+        let l2Data = [
+            { id: 1, text: '👑 พระไชยสุริยากับนางสุมาลีครองเมืองสาวัตถีอย่างมีความสุข' },
+            { id: 2, text: '😈 ข้าราชบริพารและผู้คนขาดศีลธรรม เมืองจึงเกิดอาเพศและน้ำท่วม' },
+            { id: 3, text: '⛵ พระไชยสุริยาพานางสุมาลีหนีลงเรือสำเภาแต่ถูกพายุใหญ่พัดจนเรือแตก' },
+            { id: 4, text: '🧘 ทั้งสองขึ้นฝั่งเข้าป่า ถือศีลจำศีลภาวนาจนกลายเป็นพระฤๅษีสู่วิมาน' }
+        ];
+
+        function initLevel2() {
+            l2Data.sort(() => Math.random() - 0.5);
+            renderL2();
+        }
+
+        function renderL2() {
+            const container = document.getElementById('l2-sort-container');
+            container.innerHTML = '';
+            l2Data.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = "p-3 bg-white border-2 border-black rounded-xl flex items-center justify-between text-xs font-bold shadow-sm";
+                div.innerHTML = `
+                    <span class="flex-1 pr-2">${item.text}</span>
+                    <div class="flex flex-col gap-1">
+                        <button onclick="moveL2(${index}, -1)" class="p-1 bg-amber-200 border border-black rounded cursor-pointer text-[10px]">🔼</button>
+                        <button onclick="moveL2(${index}, 1)" class="p-1 bg-amber-200 border border-black rounded cursor-pointer text-[10px]">🔽</button>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        function moveL2(index, direction) {
+            playSound('click');
+            const targetIndex = index + direction;
+            if (targetIndex < 0 || targetIndex >= l2Data.length) return;
+            const temp = l2Data[index];
+            l2Data[index] = l2Data[targetIndex];
+            l2Data[targetIndex] = temp;
+            renderL2();
+        }
+
+        document.getElementById('l2-submit').onclick = () => {
+            let correctCount = 0;
+            l2Data.forEach((item, idx) => {
+                if (item.id === (idx + 1)) correctCount++;
+            });
+
+            const score = correctCount * 5; 
+            if (correctCount === l2Data.length) {
+                completeLevel(2, score);
+            } else {
+                playSound('wrong');
+                alert(`ยังเรียงไม่ถูกต้องนะเด็กๆ ! (ถูกต้อง ${correctCount}/${l2Data.length} เหตุการณ์) ลองสลับลำดับใหม่อีกครั้งเพื่อค้นหาความจริงของเรื่องราวนะครับ`);
+            }
+        };
+
+
+        // --- ด่าน 3: มินิเกมแอคชันเก็บอักษรมาตรา (Canvas) ---
+        let canvas, ctx;
+        let l3GameInterval, l3SpawnInterval;
+        let l3Score, l3HP, l3Timer;
+        let playerX;
+        const playerWidth = 50;
+        const playerHeight = 25;
+        let fallingItems = [];
+
+        const l3WordsPool = [
+            { text: 'วันทา', isGood: true },  
+            { text: 'กุมภา', isGood: true },  
+            { text: 'วานร', isGood: true },   
+            { text: 'สมพาส', isGood: true }, 
+            { text: 'ไสยศาส', isGood: false }, 
+            { text: 'กะบี่', isGood: false },  
+            { text: 'สำเพา', isGood: false }, 
+            { text: 'สุมาลีว', isGood: false }   
+        ];
+
+        function initLevel3() {
+            canvas = document.getElementById('l3-canvas');
+            ctx = canvas.getContext('2d');
+            l3Score = 0;
+            l3HP = 3;
+            l3Timer = 30;
+            playerX = (canvas.width - playerWidth) / 2;
+            fallingItems = [];
+
+            document.getElementById('l3-countdown').classList.remove('hidden-screen');
+            document.getElementById('l3-countdown').innerText = "เตรียมตัว...";
+
+            clearInterval(l3GameInterval);
+            clearInterval(l3SpawnInterval);
+
+            setTimeout(() => {
+                document.getElementById('l3-countdown').classList.add('hidden-screen');
+                startL3GameLoop();
+            }, 1500);
+
+            const leftBtn = document.getElementById('l3-btn-left');
+            const rightBtn = document.getElementById('l3-btn-right');
+
+            leftBtn.ontouchstart = (e) => { e.preventDefault(); movePlayer(-25); };
+            leftBtn.onclick = () => movePlayer(-25);
+            rightBtn.ontouchstart = (e) => { e.preventDefault(); movePlayer(25); };
+            rightBtn.onclick = () => movePlayer(25);
+        }
+
+        function movePlayer(dist) {
+            playerX += dist;
+            if (playerX < 0) playerX = 0;
+            if (playerX > canvas.width - playerWidth) playerX = canvas.width - playerWidth;
+            playSound('click');
+        }
+
+        function startL3GameLoop() {
+            l3GameInterval = setInterval(updateL3Canvas, 1000 / 30);
+            
+            l3SpawnInterval = setInterval(() => {
+                const randWord = l3WordsPool[Math.floor(Math.random() * l3WordsPool.length)];
+                fallingItems.push({
+                    text: randWord.text,
+                    isGood: randWord.isGood,
+                    x: Math.random() * (canvas.width - 60) + 10,
+                    y: -10,
+                    speed: Math.random() * 3 + 3
+                });
+
+                l3Timer--;
+                document.getElementById('l3-timer-txt').innerText = `เวลา: ${l3Timer}s`;
+                if (l3Timer <= 0) {
+                    endL3Game(true);
+                }
+            }, 1200);
+        }
+
+        function updateL3Canvas() {
+            ctx.fillStyle = "#0f172a"; 
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = "#fbbf24"; 
+            ctx.fillRect(playerX, canvas.height - playerHeight - 10, playerWidth, playerHeight);
+            ctx.fillStyle = "#000";
+            ctx.font = "14px Arial";
+            ctx.fillText("⛵", playerX + 16, canvas.height - playerHeight + 6);
+
+            for (let i = fallingItems.length - 1; i >= 0; i--) {
+                let item = fallingItems[i];
+                item.y += item.speed;
+
+                ctx.fillStyle = item.isGood ? "#4ade80" : "#f87171";
+                ctx.fillRect(item.x, item.y, 65, 20);
+                
+                ctx.fillStyle = "#000";
+                ctx.font = "10px sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(item.text, item.x + 32, item.y + 14);
+
+                const pTop = canvas.height - playerHeight - 10;
+                if (item.y + 20 >= pTop && item.y <= canvas.height && item.x + 65 >= playerX && item.x <= playerX + playerWidth) {
+                    if (item.isGood) {
+                        l3Score += 5;
+                        playSound('correct');
+                    } else {
+                        l3HP--;
+                        playSound('wrong');
+                        let hearts = "";
+                        for(let h=0; h<l3HP; h++) hearts += "❤️";
+                        document.getElementById('l3-hp-txt').innerText = `พลังชีวิต: ${hearts || '💀'}`;
+                    }
+                    document.getElementById('l3-score-txt').innerText = `แต้ม: ${l3Score}`;
+                    fallingItems.splice(i, 1);
+
+                    if (l3HP <= 0) {
+                        endL3Game(false);
+                    }
+                    continue;
+                }
+
+                if (item.y > canvas.height) {
+                    fallingItems.splice(i, 1);
+                }
+            }
+        }
+
+        function endL3Game(isWin) {
+            clearInterval(l3GameInterval);
+            clearInterval(l3SpawnInterval);
+            
+            if (isWin && l3Score >= 15) {
+                completeLevel(3, l3Score);
+            } else {
+                playSound('wrong');
+                alert(`เกมจบลงแล้ว! คุณทำคะแนนได้ ${l3Score} แต้ม ${l3HP <= 0 ? '(พลังชีวิตหมดก่อน)' : '(แต้มยังไม่ถึง 15 แต้ม)'} พยายามใหม่อีกครั้งนะขุนพลน้อย!`);
+                changeScreen('map');
+            }
+        }
+
+
+        // --- ด่าน 4: แบบทดสอบความรู้มาตราไทย (QUIZ) ---
+        const l4Questions = [
+            { q: 'จากคำประพันธ์เรื่องพระไชยสุริยา คำว่า "สุมาลี" จัดอยู่ในมาตราใด?', c: ['แม่ ก กา', 'แม่ กน', 'แม่ เกย', 'แม่ กบ'], a: 0, e: 'คำว่า สุ-มา-ลี ทุกพยางค์ไม่มีตัวสะกด จึงจัดเป็นคำในมาตรา แม่ ก กา อย่างแท้จริง' },
+            { q: 'คำว่า "วานร" สะกดในมาตราใด และมีความหมายตรงกับสัตว์ชนิดใด?', c: ['แม่ กง / นก', 'แม่ กน / ลิงค่าง', 'แม่ กม / ช้าง', 'แม่ เกอว / เสือ'], a: 1, e: 'วานร อ่านว่า วา-นร ตัว "ร" อยู่ในมาตราแม่ กน แปลว่า ลิง หรือ ค่าง' },
+            { q: 'ข้อใดคือสาเหตุหลักที่ทำให้อาณาจักรเมืองสาวัตถีล่มสลายในเรื่อง?', c: ['ข้าศึกต่างเมืองยกทัพมาตี', 'เกิดพายุถล่มจากสภาพอากาศแปรปรวน', 'ข้าราชบริพารลุ่มหลงกิเลสและขาดศีลธรรม', 'พระไชยสุริยาบริหารงานไม่เป็น'], a: 2, e: 'ในเรื่องกล่าวไว้ว่าข้าราชการและเสนาต่างไม่มีศีลธรรม มัวเมาในตัณหา จนทำให้เมืองอาเพศจมน้ำล่มสลาย' },
+            { q: 'จุดประสงค์หลักที่สุนทรภู่แต่งเรื่อง "พระไชยสุริยา" ขึ้นมาคืออะไร?', c: ['เพื่อเป็นบทสวดมนต์ในวัด', 'เพื่อใช้เป็นแบบเรียนสอนการสะกดมาตราภาษาไทย', 'แต่งประชดประชันการเมืองยุคนั้น', 'เพื่อความสนุกสนานบันเทิงคลายเครียด'], a: 1, e: 'สุนทรภู่แต่งขึ้นเพื่อใช้เป็นสื่อการสอนอ่านและสะกดคำมาตราต่างๆ ให้กับพระโอรสในครรภ์และเด็กๆ ยุคโบราณ' }
+        ];
+        let l4CurrentIdx = 0;
+        let l4Score = 0;
+
+        function initLevel4() {
+            l4CurrentIdx = 0;
+            l4Score = 0;
+            showL4Question();
+        }
+
+        function showL4Question() {
+            document.getElementById('l4-explanation-box').classList.add('hidden-screen');
+            const qData = l4Questions[l4CurrentIdx];
+            document.getElementById('l4-progress-txt').innerText = `ข้อที่: ${l4CurrentIdx + 1}/${l4Questions.length}`;
+            document.getElementById('l4-question-text').innerText = qData.q;
+
+            const container = document.getElementById('l4-choices-container');
+            container.innerHTML = '';
+
+            qData.c.forEach((choice, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-3 bg-white hover:bg-blue-100 font-semibold text-left text-xs rounded-xl border-2 border-black comic-btn cursor-pointer block";
+                btn.innerText = `${idx + 1}. ${choice}`;
+                btn.onclick = () => evaluateL4Answer(idx);
+                container.appendChild(btn);
+            });
+        }
+
+        function evaluateL4Answer(selectedIdx) {
+            const qData = l4Questions[l4CurrentIdx];
+            const expBox = document.getElementById('l4-explanation-box');
+            const evalLbl = document.getElementById('l4-eval-lbl');
+            const expTxt = document.getElementById('l4-explanation-text');
+            
+            document.querySelectorAll('#l4-choices-container button').forEach(b => b.disabled = true);
+
+            if (selectedIdx === qData.a) {
+                l4Score += 5;
+                playSound('correct');
+                evalLbl.innerText = "✨ ถูกต้องยอดเยี่ยม! 🎉";
+                evalLbl.className = "font-bold block text-sm text-emerald-600";
+            } else {
+                playSound('wrong');
+                evalLbl.innerText = "❌ ยังไม่ถูกนะเด็กๆ !";
+                evalLbl.className = "font-bold block text-sm text-rose-600";
+            }
+
+            expTxt.innerText = qData.e;
+            expBox.classList.remove('hidden-screen');
+
+            document.getElementById('l4-btn-next').onclick = () => {
+                playSound('click');
+                l4CurrentIdx++;
+                if (l4CurrentIdx < l4Questions.length) {
+                    showL4Question();
+                } else {
+                    if(l4Score >= 10) {
+                        completeLevel(4, l4Score);
+                    } else {
+                        alert(`ได้คะแนน ${l4Score} แต้ม ยังไม่ผ่านเกณฑ์ครึ่งหนึ่ง ลองทบทวนและทำใหม่อีกรอบนะจ๊ะ!`);
+                        initLevel4();
+                    }
+                }
+            };
+        }
+
+
+        // --- ด่าน 5: สู้บอสด้วยปัญญามาตราตัวสะกด (BOSS BATTLE) ---
+        const l5Questions = [
+            { q: 'คำว่า "ทรชน" ในบทเรียนสะกดด้วยมาตราใดตามลำดับ?', c: ['แม่ ก กา + แม่ กน', 'แม่ กน + แม่ กน', 'แม่ กบ + แม่ กด', 'แม่ กง + แม่ กม'], a: 1, e: 'คำว่า ทรชน อ่านว่า "ทอ-ระ-ชน" พยางค์แรกไม่มีรูปสะกดแต่นับเป็นส่วนขยาย ส่วนคำว่า "ชน" สะกดตรงตามมาตรา แม่ กน' },
+            { q: 'คำประพันธ์ "ขึ้นกงจงจำสำคัญ" สั่งให้ผู้เรียนเน้นจดจำคำในมาตราตัวสะกดใดเป็นอันดับแรก?', c: ['แม่ กด', 'แม่ กบ', 'แม่ กน', 'แม่ กง'], a: 3, e: 'บทกวีระบุชัดเจนว่า "ขึ้นกง" หมายถึง เริ่มต้นสอนเรียนมาตราตัวสะกด แม่ กง เป็นด่านแรกต่อจาก แม่ ก กา' },
+            { q: 'คำในข้อใดสะกดด้วยมาตรา "แม่ กด" ทั้งหมดจากบทเรียน?', c: ['อุทก / สำเภา', 'มหาศาล / รื่นเริง', 'ไสยศาสตร์ / บทมาศ', 'ระเบียบ / ค่ำเช้า'], a: 2, e: 'ไสยศาสตร์ (ศ ต ร สะกดในแม่กด) และ บทมาศ (ศ สะกดในแม่กด แปลว่าที่นั่งทองคำ)' }
+        ];
+
+        let l5BossHP, l5PlayerHP, l5CurrentIdx;
+
+        function initLevel5() {
+            l5BossHP = 100;
+            l5PlayerHP = 3;
+            l5CurrentIdx = 0;
+            document.getElementById('l5-player-name-lbl').innerText = playerData.name;
+            updateL5Bars();
+            showL5Question();
+        }
+
+        function updateL5Bars() {
+            document.getElementById('l5-boss-hp-txt').innerText = `HP: ${l5BossHP}/100`;
+            document.getElementById('l5-boss-hp-bar').style.width = `${l5BossHP}%`;
+            
+            let hearts = "";
+            for(let i=0; i<l5PlayerHP; i++) hearts += "❤️";
+            document.getElementById('l5-player-hp-txt').innerText = `HP: ${l5PlayerHP}/3`;
+            document.getElementById('l5-player-hp-bar').style.width = `${(l5PlayerHP/3)*100}%`;
+        }
+
+        function showL5Question() {
+            document.getElementById('l5-explanation-box').classList.add('hidden-screen');
+            document.getElementById('l5-boss-sprite').classList.remove('animate-shake');
+
+            const qData = l5Questions[l5CurrentIdx];
+            document.getElementById('l5-question-text').innerText = qData.q;
+
+            const container = document.getElementById('l5-choices-container');
+            container.innerHTML = '';
+
+            qData.c.forEach((choice, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full p-2.5 bg-white hover:bg-red-50 text-left text-xs font-bold rounded-xl border-2 border-black comic-btn cursor-pointer block";
+                btn.innerText = `${idx + 1}. ${choice}`;
+                btn.onclick = () => evaluateL5Answer(idx);
+                container.appendChild(btn);
+            });
+        }
+
+        function evaluateL5Answer(selectedIdx) {
+            const qData = l5Questions[l5CurrentIdx];
+            const expBox = document.getElementById('l5-explanation-box');
+            const evalLbl = document.getElementById('l5-eval-lbl');
+            const expTxt = document.getElementById('l5-explanation-text');
+            const sprite = document.getElementById('l5-boss-sprite');
+
+            document.querySelectorAll('#l5-choices-container button').forEach(b => b.disabled = true);
+
+            if (selectedIdx === qData.a) {
+                l5BossHP -= Math.ceil(100 / l5Questions.length);
+                if (l5BossHP < 0) l5BossHP = 0;
+                playSound('correct');
+                sprite.classList.add('animate-shake'); 
+                evalLbl.innerText = "⚔️ ยอดเยี่ยม! คาถาปัญญาโจมตีบอสสำเร็จ!";
+                evalLbl.className = "font-bold block text-sm text-emerald-600";
+            } else {
+                l5PlayerHP--;
+                playSound('wrong');
+                evalLbl.innerText = "💥 แย่แล้ว! บอสปล่อยคลื่นความโกลาหลใส่เธอ!";
+                evalLbl.className = "font-bold block text-sm text-rose-600";
+            }
+
+            expTxt.innerText = qData.e;
+            updateL5Bars();
+            expBox.classList.remove('hidden-screen');
+
+            document.getElementById('l5-btn-next').onclick = () => {
+                playSound('click');
+                if (l5PlayerHP <= 0) {
+                    alert('💀 พลังชีวิตของเธอหมดลงแล้ว บอสไสยศาสตร์ยึดครองเมือง! ลองกลับไปทบทวนเนื้อหาแล้วมาสู้ใหม่นะ!');
+                    changeScreen('map');
+                    return;
+                }
+
+                if (l5BossHP <= 0) {
+                    completeLevel(5, 40); 
+                    return;
+                }
+
+                l5CurrentIdx++;
+                if (l5CurrentIdx < l5Questions.length) {
+                    showL5Question();
+                } else {
+                    l5CurrentIdx = 0;
+                    showL5Question();
+                }
+            };
+        }
+
+        function renderCertificate() {
+            document.getElementById('cert-name').innerText = playerData.name;
+            document.getElementById('cert-class').innerText = playerData.grade;
+            document.getElementById('cert-no').innerText = playerData.no;
+            document.getElementById('cert-score').innerText = calculateTotalScore();
+            playSound('win');
+        }
+    </script>
+</body>
+</html>
